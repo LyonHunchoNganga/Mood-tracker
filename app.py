@@ -41,9 +41,6 @@ class MoodEntry(db.Model):
         return {'id': self.id, 'mood_score': self.mood_score, 'note': self.note, 'user_id': self.user_id}
 
 
-
-EMAIL_REGEX = re.compile(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$')
-
 @app.route('/auth/register', methods=['POST'])
 def register():
     data = request.get_json()

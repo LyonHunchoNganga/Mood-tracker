@@ -81,8 +81,17 @@ def login():
 @jwt_required()
 def get_entries():
     user_id = get_jwt_identity()
-    entries = MoodEntry.query.filter_by(user_id=user_id).all()
-    return jsonify([e.to_dict() for e in entries]), 200
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 10, type=int)
+    
+    entries = MoodEntry.query.filter_by(user_id=user_id).paginate(page=page, per_page=per_page)
+    
+    return jsonify({
+        'mood_entries': [e.to_dict() for e in entries.items],
+        'total': entries.total,
+        'page': entries.page,
+        'pages': entries.pages
+    }), 200
 
 
 @app.route('/mood-entries', methods=['POST'])
@@ -111,6 +120,27 @@ def get_entry(id):
     if not entry:
         return jsonify({'error': 'Not found'}), 404
     return jsonify(entry.to_dict()), 200
+
+
+@app.route('/mood-entries/<int:id>', methods=['PATCH'])
+@jwt_required()
+def update_entry(id):
+    user_id = get_jwt_identity()
+    entry = MoodEntry.query.filter_by(id=id, user_id=user_id).first()
+    if not entry:
+        return jsonify({'error': 'Not found'}), 404
+    
+    data = request.get_json()
+    if 'mood_score' in data:
+        score = data['mood_score']
+        if score < 1 or score > 5:
+            return jsonify({'error': 'mood_score must be 1-5'}), 400
+        entry.mood_score = score
+    if 'note' in data:
+        entry.note = data['note']
+    
+    db.session.commit()
+    return jsonify({'message': 'Updated', 'entry': entry.to_dict()}), 200
 
 
 @app.route('/mood-entries/<int:id>', methods=['DELETE'])

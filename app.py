@@ -11,9 +11,6 @@ app.config['JWT_SECRET_KEY'] = 'jwt-secret'
 db = SQLAlchemy(app)
 bcrypt = Bcrypt(app)
 jwt = JWTManager(app)
-
-
-# --- MODELS ---
 class User(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(80), unique=True, nullable=False)
@@ -40,7 +37,7 @@ class MoodEntry(db.Model):
         return {'id': self.id, 'mood_score': self.mood_score, 'note': self.note, 'user_id': self.user_id}
 
 
-# --- AUTH ROUTES ---
+
 @app.route('/auth/register', methods=['POST'])
 def register():
     data = request.get_json()
@@ -76,7 +73,6 @@ def login():
     return jsonify({'token': token, 'user': user.to_dict()}), 200
 
 
-# --- MOOD ROUTES ---
 @app.route('/mood-entries', methods=['GET'])
 @jwt_required()
 def get_entries():
@@ -160,7 +156,7 @@ def index():
     return jsonify({'message': 'Mood Tracker API'})
 
 
-# Create tables and run
+
 with app.app_context():
     db.create_all()
 
